@@ -300,6 +300,29 @@ body {
   opacity: 1;
 }
 
+.usd-flow-edge-label {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  fill: var(--ink-secondary);
+  paint-order: stroke fill;
+  stroke: var(--bg-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.15s ease, fill 0.15s ease;
+}
+
+.usd-flow-edge-label.is-dimmed {
+  opacity: 0.35;
+}
+
+.usd-flow-edge-label.is-highlighted {
+  fill: var(--ink-primary);
+  opacity: 1;
+}
+
 .usd-flow-legend {
   display: flex;
   flex-wrap: wrap;

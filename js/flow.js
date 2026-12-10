@@ -103,14 +103,14 @@
   ];
 
   var EDGES = [
-    { from: "ingest",    to: "normalize", kind: "flow",    d: "M 165 193 C 185 193 185 193 205 193" },
-    { from: "normalize", to: "analyze",   kind: "flow",    d: "M 350 193 C 370 193 370 193 390 193" },
-    { from: "analyze",   to: "matched",   kind: "matched", d: "M 535 180 C 565 180 565 71 595 71" },
-    { from: "analyze",   to: "gaps",      kind: "gap",     d: "M 535 193 C 565 193 565 193 595 193" },
-    { from: "analyze",   to: "review",    kind: "flow",    d: "M 535 206 C 565 206 565 315 595 315" },
-    { from: "gaps",      to: "review",    kind: "gap",     d: "M 670 229 C 670 254 670 254 670 279" },
-    { from: "matched",   to: "publish",   kind: "matched", d: "M 745 71 C 775 71 775 180 805 180" },
-    { from: "review",    to: "publish",   kind: "flow",    d: "M 745 315 C 775 315 775 206 805 206" }
+    { from: "ingest",    to: "normalize", kind: "flow",    label: "raw spec",   d: "M 165 193 C 185 193 185 193 205 193" },
+    { from: "normalize", to: "analyze",   kind: "flow",    label: "normalized", d: "M 350 193 C 370 193 370 193 390 193" },
+    { from: "analyze",   to: "matched",   kind: "matched", label: "auto-pass",  d: "M 535 180 C 565 180 565 71 595 71" },
+    { from: "analyze",   to: "gaps",      kind: "gap",     label: "flagged",    d: "M 535 193 C 565 193 565 193 595 193" },
+    { from: "analyze",   to: "review",    kind: "flow",    label: "queued",     d: "M 535 206 C 565 206 565 315 595 315" },
+    { from: "gaps",      to: "review",    kind: "gap",     label: "work item",  labelDx: 8, d: "M 670 229 C 670 254 670 254 670 279" },
+    { from: "matched",   to: "publish",   kind: "matched", label: "approved",   d: "M 745 71 C 775 71 775 180 805 180" },
+    { from: "review",    to: "publish",   kind: "flow",    label: "signed off", d: "M 745 315 C 775 315 775 206 805 206" }
   ];
 
   // State
@@ -132,6 +132,16 @@
   var prevBtn = document.getElementById("usd-flow-prev");
   var nextBtn = document.getElementById("usd-flow-next");
   var playBtn = document.getElementById("usd-flow-play");
+
+  function cubicMidpoint(d) {
+    var nums = d.replace(/[MC]/g, "").trim().split(/[\s,]+/).map(Number);
+    var mt = 0.5;
+    var t = 0.5;
+    return {
+      x: mt*mt*mt*nums[0] + 3*mt*mt*t*nums[2] + 3*mt*t*t*nums[4] + t*t*t*nums[6],
+      y: mt*mt*mt*nums[1] + 3*mt*mt*t*nums[3] + 3*mt*t*t*nums[5] + t*t*t*nums[7]
+    };
+  }
 
   function svgEl(tag, attrs) {
     var el = document.createElementNS(SVG_NS, tag);
@@ -174,6 +184,7 @@
 
     // Edges layer
     var edgesGroup = svgEl("g", { class: "usd-flow-edges" });
+    var labelsGroup = svgEl("g", { class: "usd-flow-edge-labels", "aria-hidden": "true" });
     EDGES.forEach(function (edge) {
       var path = svgEl("path", {
         d: edge.d,
@@ -182,9 +193,26 @@
         "marker-end": "url(#usd-arrow-" + (edge.kind || "flow") + ")"
       });
       edgesGroup.appendChild(path);
-      edgeElements.push({ edge: edge, el: path });
+
+      var labelEl = null;
+      if (edge.label) {
+        var mid = cubicMidpoint(edge.d);
+        var dx = edge.labelDx || 0;
+        var text = svgEl("text", {
+          x: mid.x + dx,
+          y: mid.y - 7,
+          class: "usd-flow-edge-label",
+          "text-anchor": dx ? "start" : "middle"
+        });
+        text.textContent = edge.label;
+        labelsGroup.appendChild(text);
+        labelEl = text;
+      }
+
+      edgeElements.push({ edge: edge, el: path, labelEl: labelEl });
     });
     svg.appendChild(edgesGroup);
+    svg.appendChild(labelsGroup);
 
     // Nodes layer
     var nodesGroup = svgEl("g", { class: "usd-flow-nodes" });
@@ -399,6 +427,10 @@
       var touches = item.edge.from === node.id || item.edge.to === node.id;
       item.el.classList.toggle("is-highlighted", touches);
       item.el.classList.toggle("is-dimmed", !touches);
+      if (item.labelEl) {
+        item.labelEl.classList.toggle("is-highlighted", touches);
+        item.labelEl.classList.toggle("is-dimmed", !touches);
+      }
     });
 
     // Update header & inspector chrome (strictly textContent)
