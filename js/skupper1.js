@@ -5,112 +5,157 @@
   var PLAY_INTERVAL_MS = 3500;
 
   var HUES = {
-    source:     { label: "Source",     fill: "#eff6ff", stroke: "#3b82f6", text: "#1e3a8a" },
-    mirror:     { label: "Infra",      fill: "#f1f5f9", stroke: "#64748b", text: "#1e293b" },
-    analysis:   { label: "Analysis",   fill: "#fffbeb", stroke: "#d97706", text: "#78350f" },
-    matched:    { label: "Matched",    fill: "#ecfdf5", stroke: "#10b981", text: "#065f46" },
-    gap:        { label: "Gap",        fill: "#fff7ed", stroke: "#ea580c", text: "#9a3412" },
-    excluded:   { label: "Excluded",   fill: "#ffffff", stroke: "#2563eb", text: "#1d4ed8" },
-    downstream: { label: "Downstream", fill: "#f5f3ff", stroke: "#7c3aed", text: "#4c1d95" },
-    review:     { label: "Review",     fill: "#f0fdfa", stroke: "#0d9488", text: "#115e59" },
-    action:     { label: "Action",     fill: "#fef2f2", stroke: "#dc2626", text: "#991b1b" }
+    source:     { label: "Client",    fill: "#eff6ff", stroke: "#3b82f6", text: "#1e3a8a" },
+    mirror:     { label: "Infra",     fill: "#f1f5f9", stroke: "#64748b", text: "#1e293b" },
+    analysis:   { label: "Listener",  fill: "#fffbeb", stroke: "#d97706", text: "#78350f" },
+    review:     { label: "Policy",    fill: "#f0fdfa", stroke: "#0d9488", text: "#115e59" },
+    gap:        { label: "Connector", fill: "#fff7ed", stroke: "#ea580c", text: "#9a3412" },
+    matched:    { label: "Workload",  fill: "#ecfdf5", stroke: "#10b981", text: "#065f46" },
+    downstream: { label: "Network",   fill: "#f5f3ff", stroke: "#7c3aed", text: "#4c1d95" },
+    skupper:    { label: "Router",    fill: "#dcfce7", stroke: "#16a34a", text: "#14532d" }
   };
 
   var EDGE_COLORS = {
-    flow: "#64748b",
-    matched: "#10b981",
-    gap: "#ea580c"
+    flow: "#f97316"
   };
+
+  // Layout (viewBox "0 0 1010 420"):
+  //   Top row    (y≈70):  Routing Key, workload
+  //   Middle row (y≈190): Client application, Listener, Connector
+  //   Bottom row (y≈320): site, Skupper router, Inter-Site Link
 
   var NODES = [
     {
-      id: "ingest",
+      id: "sk-site",
       step: 1,
-      x: 20, y: 155, w: 145, h: 76,
-      hue: "source",
-      shortTitle: "Source Ingest",
-      stack: "Git Hooks · OpenAPI · Schema Repo",
-      tagline: "Pull canonical specs and release changelogs from upstream systems.",
-      narration: "Step 1: Upstream specs enter the pipeline as immutable versioned snapshots.",
-      mdFile: "content/ingest.md"
-    },
-    {
-      id: "normalize",
-      step: 2,
-      x: 205, y: 155, w: 145, h: 76,
+      x: 15, y: 330, w: 120, h: 70,
       hue: "mirror",
-      shortTitle: "Normalize Mirror",
-      stack: "CLI Parser · JSON Schema",
-      tagline: "Convert raw upstream artifacts into a uniform internal representation.",
-      narration: "Step 2: Tooling strips formatting noise so diffs compare meaning, not whitespace.",
-      mdFile: "content/normalize.md"
+      shortTitle: "site",
+      stack: "Kubernetes namespace · Docker network",
+      tagline: "A logical network boundary where Skupper is deployed.",
+      narration: "Step 1: A site is an isolated network — a namespace or Docker network — that participates in the Skupper application network.",
+      mdFile: "content/sk-site.md"
     },
     {
-      id: "analyze",
+      id: "sk-router",
+      step: 2,
+      x: 260, y: 320, w: 165, h: 70,
+      hue: "skupper",
+      shortTitle: "Skupper router",
+      stack: "skupper-router · AMQP 1.0",
+      tagline: "The core data-plane process that forwards traffic between services.",
+      narration: "Step 2: Every site runs one Skupper router; it handles all inter-site message routing via AMQP 1.0.",
+      mdFile: "content/sk-router.md"
+    },
+    {
+      id: "sk-link",
       step: 3,
-      x: 390, y: 155, w: 145, h: 76,
-      hue: "analysis",
-      shortTitle: "Diff & Classify",
-      stack: "Diff Engine · Policy Rules",
-      tagline: "Compare normalized snapshots against published docs and route each delta.",
-      narration: "Step 3: Every detected change branches into Matched, Gap, or Review.",
-      mdFile: "content/analyze.md"
-    },
-    {
-      id: "matched",
-      step: 4,
-      x: 595, y: 35, w: 150, h: 72,
-      hue: "matched",
-      shortTitle: "Verified Match",
-      stack: "Automated Checks · CI Gate",
-      tagline: "Confirm documentation already aligns with upstream behavior.",
-      narration: "Step 4: Passing items carry forward automatically without writer intervention.",
-      mdFile: "content/matched.md"
-    },
-    {
-      id: "gaps",
-      step: 5,
-      x: 595, y: 157, w: 150, h: 72,
-      hue: "gap",
-      shortTitle: "Detected Gaps",
-      stack: "Issue Tracker · Drift Report",
-      tagline: "Flag missing endpoints, deprecated fields, and undocumented behavior.",
-      narration: "Step 5: Unmatched changes generate structured work items before release.",
-      mdFile: "content/gaps.md"
-    },
-    {
-      id: "review",
-      step: 6,
-      x: 595, y: 279, w: 150, h: 72,
-      hue: "review",
-      shortTitle: "Editorial Review",
-      stack: "Pull Request · Subject Experts",
-      tagline: "Author fixes for flagged gaps and verify technical accuracy.",
-      narration: "Step 6: Writers and engineers sign off on new or updated Markdown prose.",
-      mdFile: "content/review.md"
-    },
-    {
-      id: "publish",
-      step: 7,
-      x: 805, y: 155, w: 150, h: 76,
+      x: 620, y: 330, w: 165, h: 70,
       hue: "downstream",
-      shortTitle: "Static Publish",
-      stack: "GitHub Pages · Markdown Assets",
-      tagline: "Ship approved static pages and Markdown files directly to readers.",
-      narration: "Step 7: GitHub Pages serves the updated site over HTTPS with zero build step.",
-      mdFile: "content/publish.md"
+      shortTitle: "Inter-Site Link",
+      stack: "mTLS · skupper token",
+      tagline: "A secure tunnel connecting two Skupper routers across network boundaries.",
+      narration: "Step 3: An Inter-Site Link is a mutual-TLS connection formed from a one-time token; it bridges two routers across any network boundary.",
+      mdFile: "content/sk-link.md"
+    },
+    {
+      id: "sk-client",
+      step: 4,
+      x: 15, y: 190, w: 155, h: 70,
+      hue: "source",
+      shortTitle: "Client application",
+      stack: "Any language · Any protocol",
+      tagline: "An application that initiates a connection to an exposed service.",
+      narration: "Step 4: The client application connects to a local Listener as if the target service were running in the same site.",
+      mdFile: "content/sk-client.md"
+    },
+    {
+      id: "sk-listener",
+      step: 5,
+      x: 200, y: 190, w: 145, h: 70,
+      hue: "analysis",
+      shortTitle: "Listener",
+      stack: "skupper listener · local port",
+      tagline: "Exposes a virtual service endpoint on a local host and port.",
+      narration: "Step 5: The Listener binds a local address; any connection to it is forwarded through the router to the matching Connector.",
+      mdFile: "content/sk-listener.md"
+    },
+    {
+      id: "sk-routingkey",
+      step: 6,
+      x: 390, y: 70, w: 145, h: 70,
+      hue: "review",
+      shortTitle: "Routing Key",
+      stack: "string identifier · shared name",
+      tagline: "The shared name that pairs a Listener with its Connector across sites.",
+      narration: "Step 6: The Routing Key is a string both the Listener and Connector declare; the router uses it to stitch the two ends together.",
+      mdFile: "content/sk-routingkey.md"
+    },
+    {
+      id: "sk-connector",
+      step: 7,
+      x: 580, y: 190, w: 145, h: 70,
+      hue: "gap",
+      shortTitle: "Connector",
+      stack: "skupper connector · selector",
+      tagline: "Binds a routing key to a local workload and forwards traffic to it.",
+      narration: "Step 7: The Connector watches for traffic arriving with its routing key and forwards it to the target workload pod or service.",
+      mdFile: "content/sk-connector.md"
+    },
+    {
+      id: "sk-workload",
+      step: 8,
+      x: 840, y: 70, w: 145, h: 70,
+      hue: "matched",
+      shortTitle: "workload",
+      stack: "Pod · Service · container",
+      tagline: "The actual application that receives the forwarded connection.",
+      narration: "Step 8: The workload is an ordinary pod or service — it receives traffic exactly as it would from a local caller, with no Skupper awareness required.",
+      mdFile: "content/sk-workload.md"
     }
   ];
 
   var EDGES = [
-    { from: "ingest",    to: "normalize", kind: "flow",    label: "raw spec",   d: "M 165 193 C 185 193 185 193 205 193" },
-    { from: "normalize", to: "analyze",   kind: "flow",    label: "normalized", d: "M 350 193 C 370 193 370 193 390 193" },
-    { from: "analyze",   to: "matched",   kind: "matched", label: "auto-pass",  d: "M 535 180 C 565 180 565 71 595 71" },
-    { from: "analyze",   to: "gaps",      kind: "gap",     label: "flagged",    d: "M 535 193 C 565 193 565 193 595 193" },
-    { from: "analyze",   to: "review",    kind: "flow",    label: "queued",     d: "M 535 206 C 565 206 565 315 595 315" },
-    { from: "gaps",      to: "review",    kind: "gap",     label: "work item",  labelDx: 8, d: "M 670 229 C 670 254 670 254 670 279" },
-    { from: "matched",   to: "publish",   kind: "matched", label: "approved",   d: "M 745 71 C 775 71 775 180 805 180" },
-    { from: "review",    to: "publish",   kind: "flow",    label: "signed off", d: "M 745 315 C 775 315 775 206 805 206" }
+    {
+      from: "sk-client", to: "sk-listener",
+      kind: "flow", label: "connects to",
+      d: "M 170 225 C 185 225 185 225 200 225"
+    },
+    {
+      from: "sk-listener", to: "sk-routingkey",
+      kind: "flow", label: "uses routing key",
+      d: "M 272 190 C 272 155 462 140 462 140"
+    },
+    {
+      from: "sk-routingkey", to: "sk-connector",
+      kind: "flow", label: "uses routing key",
+      d: "M 462 140 C 462 165 652 165 652 190"
+    },
+    {
+      from: "sk-connector", to: "sk-workload",
+      kind: "flow", label: "targets",
+      d: "M 725 215 C 782 215 782 105 840 105"
+    },
+    {
+      from: "sk-site", to: "sk-router",
+      kind: "flow", label: "has router",
+      d: "M 135 365 C 197 365 197 355 260 355"
+    },
+    {
+      from: "sk-listener", to: "sk-router",
+      kind: "flow", label: "implements endpoint for",
+      d: "M 272 260 C 272 290 310 290 310 320"
+    },
+    {
+      from: "sk-connector", to: "sk-router",
+      kind: "flow", label: "forwards matching traffic to",
+      d: "M 652 260 C 652 295 380 295 380 320"
+    },
+    {
+      from: "sk-router", to: "sk-link",
+      kind: "flow", label: "communicates across sites via",
+      d: "M 425 355 C 522 355 522 365 620 365"
+    }
   ];
 
   // State
@@ -155,13 +200,12 @@
 
   function buildDiagram() {
     var svg = svgEl("svg", {
-      viewBox: "0 0 975 385",
+      viewBox: "0 0 1010 420",
       class: "usd-flow-svg",
       role: "img",
-      "aria-label": "Interactive architecture flow diagram"
+      "aria-label": "Skupper network model diagram"
     });
 
-    // Arrowhead markers
     var defs = svgEl("defs");
     Object.keys(EDGE_COLORS).forEach(function (kind) {
       var marker = svgEl("marker", {
@@ -182,7 +226,6 @@
     });
     svg.appendChild(defs);
 
-    // Edges layer
     var edgesGroup = svgEl("g", { class: "usd-flow-edges" });
     var labelsGroup = svgEl("g", { class: "usd-flow-edge-labels", "aria-hidden": "true" });
     EDGES.forEach(function (edge) {
@@ -214,7 +257,6 @@
     svg.appendChild(edgesGroup);
     svg.appendChild(labelsGroup);
 
-    // Nodes layer
     var nodesGroup = svgEl("g", { class: "usd-flow-nodes" });
     NODES.forEach(function (node, idx) {
       var palette = HUES[node.hue] || HUES.mirror;
@@ -337,12 +379,10 @@
 
   function renderMarkdownInto(container, rawMarkdown) {
     clearElement(container);
-    // Optional upgrade path: if vendored marked + DOMPurify are present, use them.
     if (window.marked && typeof window.marked.parse === "function" && window.DOMPurify && typeof window.DOMPurify.sanitize === "function") {
       container.innerHTML = window.DOMPurify.sanitize(window.marked.parse(rawMarkdown));
       return;
     }
-    // Default path: zero-dependency safe DOM renderer (no innerHTML).
     if (window.MiniMd && typeof window.MiniMd.renderToFragment === "function") {
       container.appendChild(window.MiniMd.renderToFragment(rawMarkdown));
       return;
@@ -391,14 +431,11 @@
 
     fetch(node.mdFile)
       .then(function (response) {
-        if (!response.ok) {
-          throw new Error("HTTP " + response.status);
-        }
+        if (!response.ok) { throw new Error("HTTP " + response.status); }
         return response.text();
       })
       .then(function (markdown) {
         markdownCache.set(requestedId, markdown);
-        // Guard against race conditions if user already switched nodes
         if (NODES[selectedIndex].id === requestedId) {
           renderMarkdownInto(bodyEl, markdown);
         }
@@ -415,14 +452,12 @@
     selectedIndex = ((index % total) + total) % total;
     var node = NODES[selectedIndex];
 
-    // Update diagram selection state
     nodeElements.forEach(function (el, id) {
       var isSelected = id === node.id;
       el.classList.toggle("is-selected", isSelected);
       el.setAttribute("aria-pressed", isSelected ? "true" : "false");
     });
 
-    // Highlight connected edges
     edgeElements.forEach(function (item) {
       var touches = item.edge.from === node.id || item.edge.to === node.id;
       item.el.classList.toggle("is-highlighted", touches);
@@ -433,7 +468,6 @@
       }
     });
 
-    // Update header & inspector chrome (strictly textContent)
     counterEl.textContent = node.step + " / " + total;
     narrationEl.textContent = node.narration;
     kickerEl.textContent = "Step " + node.step + " of " + total + " · " + node.stack;
@@ -457,10 +491,7 @@
   }
 
   function togglePlay() {
-    if (playTimer !== null) {
-      stopPlay();
-      return;
-    }
+    if (playTimer !== null) { stopPlay(); return; }
     playBtn.setAttribute("aria-pressed", "true");
     playBtn.textContent = "■ Stop";
     playTimer = window.setInterval(function () {
@@ -469,29 +500,14 @@
   }
 
   function bindControls() {
-    prevBtn.addEventListener("click", function () {
-      stopPlay();
-      selectNode(selectedIndex - 1, true);
-    });
-
-    nextBtn.addEventListener("click", function () {
-      stopPlay();
-      selectNode(selectedIndex + 1, true);
-    });
-
+    prevBtn.addEventListener("click", function () { stopPlay(); selectNode(selectedIndex - 1, true); });
+    nextBtn.addEventListener("click", function () { stopPlay(); selectNode(selectedIndex + 1, true); });
     playBtn.addEventListener("click", togglePlay);
 
     document.addEventListener("keydown", function (evt) {
-      if (evt.target && (evt.target.tagName === "INPUT" || evt.target.tagName === "TEXTAREA")) {
-        return;
-      }
-      if (evt.key === "ArrowRight") {
-        stopPlay();
-        selectNode(selectedIndex + 1, true);
-      } else if (evt.key === "ArrowLeft") {
-        stopPlay();
-        selectNode(selectedIndex - 1, true);
-      }
+      if (evt.target && (evt.target.tagName === "INPUT" || evt.target.tagName === "TEXTAREA")) return;
+      if (evt.key === "ArrowRight") { stopPlay(); selectNode(selectedIndex + 1, true); }
+      else if (evt.key === "ArrowLeft") { stopPlay(); selectNode(selectedIndex - 1, true); }
     });
   }
 

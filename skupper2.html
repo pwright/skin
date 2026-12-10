@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skupper MultiKeyListener — Interactive Flow</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+  <header class="usd-flow-header">
+    <div class="usd-flow-header-left">
+      <a class="usd-flow-back" href="index.html">← Back</a>
+      <div class="usd-flow-heading">
+        <h1>Skupper MultiKeyListener (MKL)</h1>
+        <p class="usd-flow-subtitle">Click any component in the diagram or step through with the controls to explore how a single MKL endpoint serves multiple routing keys.</p>
+      </div>
+    </div>
+    <nav class="usd-flow-controls" aria-label="Flow step controls">
+      <button type="button" id="usd-flow-prev" class="usd-flow-btn" aria-label="Previous step">← Prev</button>
+      <span id="usd-flow-counter" class="usd-flow-counter" aria-live="polite">1 / 12</span>
+      <button type="button" id="usd-flow-next" class="usd-flow-btn" aria-label="Next step">Next →</button>
+      <button type="button" id="usd-flow-play" class="usd-flow-btn usd-flow-btn-primary" aria-pressed="false">▶ Play</button>
+    </nav>
+  </header>
+
+  <main class="usd-flow-workspace">
+    <section class="usd-flow-stage" aria-label="Interactive architecture diagram">
+      <div class="usd-flow-narration" id="usd-flow-narration" aria-live="polite"></div>
+      <div class="usd-flow-svg-wrap" id="usd-flow-canvas"></div>
+      <div class="usd-flow-legend" id="usd-flow-legend" aria-label="Diagram colour legend"></div>
+    </section>
+
+    <aside class="usd-flow-inspector" aria-label="Component inspector">
+      <div class="usd-flow-inspector-head">
+        <p class="usd-flow-kicker" id="usd-flow-kicker"></p>
+        <h2 class="usd-flow-title" id="usd-flow-title"></h2>
+        <p class="usd-flow-tagline" id="usd-flow-tagline"></p>
+      </div>
+      <article class="usd-flow-md" id="usd-flow-body" aria-live="polite"></article>
+    </aside>
+  </main>
+
+  <script src="js/vendor/mini-md.js"></script>
+  <script src="js/skupper2.js"></script>
+</body>
+</html>

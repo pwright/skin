@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Documentation Sync Pipeline — Interactive Flow</title>
+  <title>Skupper Network Model — Interactive Flow</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/layout.css">
 </head>
@@ -12,13 +12,13 @@
     <div class="usd-flow-header-left">
       <a class="usd-flow-back" href="index.html">← Back</a>
       <div class="usd-flow-heading">
-        <h1>Documentation Sync Pipeline</h1>
-        <p class="usd-flow-subtitle">Click any stage in the diagram or step through with the controls to inspect how upstream changes reach published docs.</p>
+        <h1>Skupper Network Model</h1>
+        <p class="usd-flow-subtitle">Click any component in the diagram or step through with the controls to explore how Skupper connects services across sites.</p>
       </div>
     </div>
     <nav class="usd-flow-controls" aria-label="Flow step controls">
       <button type="button" id="usd-flow-prev" class="usd-flow-btn" aria-label="Previous step">← Prev</button>
-      <span id="usd-flow-counter" class="usd-flow-counter" aria-live="polite">1 / 7</span>
+      <span id="usd-flow-counter" class="usd-flow-counter" aria-live="polite">1 / 8</span>
       <button type="button" id="usd-flow-next" class="usd-flow-btn" aria-label="Next step">Next →</button>
       <button type="button" id="usd-flow-play" class="usd-flow-btn usd-flow-btn-primary" aria-pressed="false">▶ Play</button>
     </nav>
@@ -31,7 +31,7 @@
       <div class="usd-flow-legend" id="usd-flow-legend" aria-label="Diagram colour legend"></div>
     </section>
 
-    <aside class="usd-flow-inspector" aria-label="Stage inspector">
+    <aside class="usd-flow-inspector" aria-label="Component inspector">
       <div class="usd-flow-inspector-head">
         <p class="usd-flow-kicker" id="usd-flow-kicker"></p>
         <h2 class="usd-flow-title" id="usd-flow-title"></h2>
@@ -41,13 +41,7 @@
     </aside>
   </main>
 
-  <!--
-    Zero-dependency safe DOM Markdown renderer (no innerHTML).
-    Optional: to use marked + DOMPurify for full GFM (e.g. tables),
-    vendor marked.umd.js and purify.min.js in js/vendor/ and load them
-    above js/flow.js. flow.js will detect and use them automatically.
-  -->
   <script src="js/vendor/mini-md.js"></script>
-  <script src="js/flow.js"></script>
+  <script src="js/skupper1.js"></script>
 </body>
 </html>
